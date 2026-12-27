@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Column 72 · a 4X space strategy game, run by COBOL</title>
+<meta name="description" content="An original 4X space strategy game drawn and run by COBOL on cob3d: explore a spiral galaxy, settle worlds, research, design ships, make peace or war, and watch every battle in 3D.">
+<meta name="theme-color" content="#06070c">
+<meta property="og:title" content="Column 72">
+<meta property="og:description" content="Everything past column 72 was ignored. Then the houses sailed out there. A 4X space strategy game in COBOL.">
+<meta property="og:image" content="docs/card.jpg">
+<link rel="stylesheet" href="app/style.css">
+<link rel="preload" href="app/fonts/unbounded-700.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<div id="app" class="title-on">
+  <canvas id="screen" tabindex="0" aria-label="The galaxy, drawn by COBOL"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header id="bar" hidden>
+    <div class="ruler" aria-hidden="true"></div>
+    <div id="house-badge"><span class="dot"></span><b id="house-name"></b></div>
+    <div class="stat"><span>Day</span><b id="day">1</b></div>
+    <div class="stat" title="Credits, and what came in last night"><span>Credits</span><b id="credits">0</b><i id="income"></i></div>
+    <div class="stat" title="Food made, less food eaten"><span>Food</span><b id="food">0</b></div>
+    <div class="stat" title="Industry, every colony together"><span>Industry</span><b id="industry">0</b></div>
+    <button class="stat research" id="research-button" title="Research"><span>Research</span><b id="research-name">—</b><div class="meter"><div id="research-bar"></div></div><i id="research-days"></i></button>
+    <nav id="menus">
+      <button data-open="tech">Research</button>
+      <button data-open="designs">Ships</button>
+      <button data-open="houses">Houses</button>
+      <button data-open="log">Log</button>
+      <button data-open="code" class="code-button">COBOL</button>
+      <button data-open="options" aria-label="Options">⋯</button>
+    </nav>
+    <button id="end-day" title="End the day (Enter)"><span>END OF DAY</span><small>run the batch</small></button>
+  </header>
+
+  <aside id="side" hidden>
+    <div id="side-body"></div>
+  </aside>
+
+  <div id="viewbar" hidden>
+    <button id="to-galaxy" class="on">Galaxy</button>
+    <button id="to-system">System</button>
+    <span id="hint">Drag to turn · wheel to zoom · click a star</span>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <section id="battle-hud" hidden>
+    <div class="who"><b id="battle-a"></b><span id="battle-a-n"></span></div>
+    <div class="mid"><div id="battle-title"></div><div id="battle-round"></div></div>
+    <div class="who right"><span id="battle-b-n"></span><b id="battle-b"></b></div>
+    <div class="ctl"><button id="battle-slow">½×</button><button id="battle-fast">2×</button><button id="battle-skip">Skip</button></div>
+  </section>
+
+  <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="close" aria-label="Close">×</button><div id="modal-body"></div></div></div>
+
+  <section id="code" hidden>
+    <header><b>The COBOL</b><span id="code-what"></span><button class="close" id="code-close" aria-label="Close">×</button></header>
+    <nav id="tabs"></nav>
+    <div id="dials"></div>
+    <div id="src" class="editor"></div>
+    <footer><span id="said"></span><button id="revert">Put it back</button></footer>
+  </section>
+
+  <section id="title">
+    <div class="title-card">
+      <h1><span class="col">COLUMN</span> <span class="num">72</span></h1>
+      <p class="tag">Everything past column 72 was ignored, for a hundred years. Then the houses sailed out there.</p>
+      <div id="setup">
+        <h2>Choose your house</h2>
+        <div id="houses-pick"></div>
+        <div class="row">
+          <label>Galaxy <select id="size"><option value="small">Small · 26 stars</option><option value="medium" selected>Medium · 38 stars</option><option value="large">Large · 54 stars</option></select></label>
+          <label>Rivals <select id="rivals"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+          <label>Seed <input id="seed" spellcheck="false" maxlength="24"></label>
+        </div>
+        <div class="row go">
+          <button id="begin" class="big">Begin</button>
+          <button id="continue" class="big quiet" hidden>Continue day <span id="continue-day"></span></button>
+        </div>
+      </div>
+      <p class="small">An original game by <a href="https://github.com/cobolverse">cobolverse</a>. Every world, ship and battle is drawn by COBOL on <a href="https://github.com/cobolverse/cob3d">cob3d</a>, and every night's economy and every battle is a COBOL program you can edit while you play. <a href="https://github.com/cobolverse/column-72">Source</a>.</p>
+      <p id="gpu-name" class="small"></p>
+    </div>
+  </section>
+
+  <div id="loading"><div class="spin"></div><span id="loading-what">Reading the COBOL</span></div>
+  <div id="sorry" hidden></div>
+  <section id="end" hidden><div class="title-card"><h1 id="end-title"></h1><p id="end-text"></p><div class="row go"><button id="end-new" class="big">A new galaxy</button><button id="end-look" class="big quiet">Look around</button></div></div></section>
+</div>
+</body>
+</html>
