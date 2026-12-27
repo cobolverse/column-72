@@ -140,6 +140,7 @@ for (let y = 0; y < height; y++) {
     png[y * (width * 3 + 1) + 1 + x * 3 + ch] = Math.round(aces(Math.max(0, v)) * 255);
   }
 }
+if (process.env.MEAN) { let t = 0; for (let y = 0; y < height; y++) for (let k = 1; k <= width * 3; k++) t += png[y * (width * 3 + 1) + k]; console.log(`mean brightness ${(t / (width * height * 3 * 255)).toFixed(4)}`); }
 const crc = (buf) => { let c = ~0; for (const b of buf) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
 const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
 const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4); ihdr[8] = 8; ihdr[9] = 2;

@@ -183,9 +183,9 @@
                         * GRAIN-AMOUNT
            COMPUTE GREY = 1 - SCAN-LINES * (0.5 + 0.5 * FUNCTION SIN(
                           PIXEL-Y * 3.14159))
-           COMPUTE OUT-R = FUNCTION MIN(C-R, 1) ** 0.4545 * EDGE
-                         * GREY + LUCK
-           COMPUTE OUT-G = FUNCTION MIN(C-G, 1) ** 0.4545 * EDGE
-                         * GREY + LUCK
-           COMPUTE OUT-B = FUNCTION MIN(C-B, 1) ** 0.4545 * EDGE
-                         * GREY + LUCK.
+           COMPUTE OUT-R = FUNCTION MAX(0, FUNCTION MIN(C-R, 1)
+                         ** 0.4545 * EDGE * GREY + LUCK)
+           COMPUTE OUT-G = FUNCTION MAX(0, FUNCTION MIN(C-G, 1)
+                         ** 0.4545 * EDGE * GREY + LUCK)
+           COMPUTE OUT-B = FUNCTION MAX(0, FUNCTION MIN(C-B, 1)
+                         ** 0.4545 * EDGE * GREY + LUCK).

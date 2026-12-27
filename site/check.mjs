@@ -35,7 +35,7 @@ async function show(page, name) {
 /** How bright the picture is: the mean of every pixel, 0 to 1, read in the same task as a frame. */
 const brightness = (page) => page.evaluate(() => { const px = window.column72.snapshot(); let s = 0; for (let i = 0; i < px.length; i += 4) s += px[i] + px[i + 1] + px[i + 2]; return s / (px.length / 4) / 3; });
 const wait = (page, f, arg, timeout = slow ? 400_000 : 60_000) => page.waitForFunction(f, arg, { timeout });
-const lit = async (page, what, least = 0.02) => { const b = await brightness(page); console.log(`  ${what}: brightness ${b.toFixed(3)}`); if (!(b > least)) throw new Error(`${what} is black (${b})`); };
+const lit = async (page, what, least = 0.02) => { const b = await brightness(page); console.log(`  ${what}: brightness ${b.toFixed(3)}`); if (!(b > least)) { console.log(`  what the stage holds: ${JSON.stringify(await page.evaluate(() => window.column72.look()))}`); throw new Error(`${what} is black (${b})`); } };
 const settle = (page, ms) => page.waitForTimeout(slow ? ms * 4 : ms);
 
 async function visit(name, options, steps) {
@@ -45,6 +45,7 @@ async function visit(name, options, steps) {
   page.on("console", (m) => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
   page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()}`));
   page.on("response", (r) => { if (r.status() >= 400) problems.push(`${r.status()}: ${r.url()}`); });
+  page.on("console", (m) => { if (m.type() === "error" && m.location()?.url) problems.push(`  at ${m.location().url}`); });
   try {
     await page.goto(url + (options.path ?? ""));
     await wait(page, () => window.column72?.ready, null, 300_000);

@@ -830,4 +830,10 @@ window.column72 = {
   },
   /** The picture as it is now, as bytes, read in the same task as a frame drawn for it. */
   snapshot() { tick(0); return stage.read(); },
+  /** What the checks print when a picture comes out black. */
+  look() {
+    tick(0);
+    const stats = (name) => { try { const px = stage.read(name); let lo = Infinity, hi = -Infinity, sum = 0, bright = 0; for (let i = 0; i < px.length; i += 4) { const v = (px[i] + px[i + 1] + px[i + 2]) / 3; sum += v; lo = Math.min(lo, v); hi = Math.max(hi, v); if (v > 0.1) bright++; } return { mean: +(sum / (px.length / 4)).toFixed(4), lo: +lo.toFixed(3), hi: +hi.toFixed(3), lit: +(bright / (px.length / 4)).toFixed(4) }; } catch (e) { return e.message; } };
+    return { fade, failing, direct: stage.direct, size: stage.size, scale: stage.scale, cam: ui.cam, PLATE: stats("PLATE"), "GLOW-A": stats("GLOW-A"), "GLOW-F": stats("GLOW-F"), SCREEN: stats("SCREEN") };
+  },
 };
