@@ -232,14 +232,15 @@ const pace = createPace();
 let before = performance.now(), clock = 0, fade = 1, took = 16, failing = "";
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (now - before) / 1000);
+  const real = Math.max(0, (now - before) / 1000), dt = Math.min(0.1, real);
   took = now - before; before = now;
-  try { tick(dt); failing = ""; }
+  try { tick(dt, real); failing = ""; }
   catch (e) { if (failing !== e.message) { failing = e.message; console.error(e); toast(e.message); } }
 }
-function tick(dt) {
+function tick(dt, real = dt) {
   clock += dt;
-  fade = Math.min(1, fade + dt * 2.2);
+  // The fade counts time, not frames, so that a slow GPU is not left in the dark.
+  fade = Math.min(1, fade + Math.min(real, 0.5) * 2.2);
   const s = cur();
   if (mode === "title") {
     ui.want.yaw += dt * 3; ui.want.target = [0, 0, 0]; ui.want.pitch = 52; ui.want.dist = 260;
@@ -253,7 +254,7 @@ function tick(dt) {
     if (battle.done && !battle.held) { battle.held = true; setTimeout(() => battle?.done && endBattle(), 1200); }
   }
   // Ease the camera toward where it wants to be.
-  const k = 1 - Math.exp(-dt * 6), c = ui.cam, w = ui.want;
+  const k = 1 - Math.exp(-Math.min(real, 0.5) * 6), c = ui.cam, w = ui.want;
   c.yaw += (w.yaw - c.yaw) * k; c.pitch += (w.pitch - c.pitch) * k; c.dist += (w.dist - c.dist) * k;
   for (let i = 0; i < 3; i++) c.target[i] += (w.target[i] - c.target[i]) * k;
   if (stage) {
