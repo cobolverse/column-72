@@ -31,7 +31,7 @@ export function newGame({ seed = "column 72", size = "medium", rivals = 3, house
     state.houses.push(st);
     const c = found(state, home, st, 8);
     c.buildings.add("yard"); c.buildings.add("exchange"); c.buildings.add("garrison");
-    c.focus = 2;
+    c.focus = st.human ? 4 : 2;
     // A scout and an ark to start with.
     const fleet = newFleet(state, st, home.star);
     fleet.ships.push(build(state, st, design(st, "d-scout")), build(state, st, design(st, "d-frigate")), build(state, st, design(st, "d-ark")));

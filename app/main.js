@@ -115,8 +115,12 @@ function focusStar(id, { fly = true } = {}) {
 function toSystem(id = ui.focus) {
   if (id === null || id === undefined) return;
   ui.focus = id; ui.mode = "system"; ui.planet = null;
-  ui.cam = { target: [0, 0, 0], yaw: 25, pitch: 34, dist: 140, fov: 45 };
-  ui.want = { target: [0, 0, 0], yaw: 25, pitch: 30, dist: systemDistance(id), fov: 45 };
+  // Look from the side your world is on, so it is seen by day.
+  const st = state ? starOf(state, id) : null, h = state ? you() : null;
+  const mine = st?.planets.find((p) => p.colony && p.colony.house === h?.id);
+  const w = mine ? worldAt(st, mine, clock, state.day) : null, yaw = w ? Math.atan2(w[0], w[2]) * 180 / Math.PI + 30 : 25;
+  ui.cam = { target: [0, 0, 0], yaw, pitch: 34, dist: 140, fov: 45 };
+  ui.want = { target: [0, 0, 0], yaw, pitch: 30, dist: systemDistance(id), fov: 45 };
   fade = 0; sfx("open");
   $("#to-galaxy").classList.remove("on"); $("#to-system").classList.add("on");
   side();

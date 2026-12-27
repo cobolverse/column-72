@@ -20,7 +20,7 @@
           88 VIGNETTE-RANGE        VALUE 0 THRU 1.
        01 GRAIN-AMOUNT             COMP-1 VALUE 0.03.
           88 GRAIN-AMOUNT-RANGE    VALUE 0 THRU 0.2.
-       01 FRINGE                   COMP-1 VALUE 2.
+       01 FRINGE                   COMP-1 VALUE 0.7.
           88 FRINGE-RANGE          VALUE 0 THRU 10.
        01 SCAN-LINES               COMP-1 VALUE 0.
           88 SCAN-LINES-RANGE      VALUE 0 THRU 0.5.

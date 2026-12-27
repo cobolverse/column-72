@@ -30,4 +30,8 @@
        01 N-SX                     COMP-1.
        01 N-SY                     COMP-1.
        01 N-SZ                     COMP-1.
-       01 N-K                      COMP-1.
+       01 N-CX                     COMP-1.
+       01 N-CY                     COMP-1.
+       01 N-CZ                     COMP-1.
+       01 N-HASH                   COMP-1.
+       01 N-SALT                   COMP-1.

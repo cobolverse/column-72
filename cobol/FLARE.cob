@@ -74,7 +74,7 @@
            COMPUTE FAR-OUT = FUNCTION SQRT(FAR-OUT)
            COMPUTE ALONG = FAR-OUT - (0.25 + MANNER-LIFE * 0.7)
            COMPUTE LIGHT = FUNCTION EXP(0 - ALONG * ALONG * 140)
-                         * (1 - MANNER-LIFE) ** 1.5
+                         * FUNCTION MAX(0, 1 - MANNER-LIFE) ** 1.5
            MOVE 0.3 TO WHITE.
 
        A-TWINKLE.

@@ -12,7 +12,7 @@
       * Change these while it plays.
        01 DUST                     COMP-1 VALUE 0.5.
           88 DUST-RANGE            VALUE 0 THRU 3.
-       01 FAR-STARS                COMP-1 VALUE 0.012.
+       01 FAR-STARS                COMP-1 VALUE 0.008.
           88 FAR-STARS-RANGE       VALUE 0 THRU 0.08.
        01 WARM-R                   COMP-1 VALUE 0.30.
        01 WARM-G                   COMP-1 VALUE 0.08.

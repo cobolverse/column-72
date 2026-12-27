@@ -1,7 +1,6 @@
       * NOISE: smooth noise in three dimensions, for worlds, stars and
       * the dust between them. Each corner of a unit cube gets a number
-      * from a hash of where it is (the fraction of a sine, as GPU
-      * programs have long done it), and a point between them blends
+      * from a hash of where it is, and a point between them blends
       * the eight, eased so that no seam shows. COPY it at the end of
       * the PROCEDURE DIVISION, and COPY NOISEWS in LOCAL-STORAGE.
        NOISE-AT.
@@ -14,24 +13,47 @@
            COMPUTE N-FX = N-FX * N-FX * (3 - 2 * N-FX)
            COMPUTE N-FY = N-FY * N-FY * (3 - 2 * N-FY)
            COMPUTE N-FZ = N-FZ * N-FZ * (3 - 2 * N-FZ)
-           COMPUTE N-K = N-IX * 127.1 + N-IY * 311.7 + N-IZ * 74.7
-                       + NOISE-SEED
-           COMPUTE N-A = FUNCTION SIN(N-K) * 43758.5453
-           COMPUTE N-B = FUNCTION SIN(N-K + 127.1) * 43758.5453
-           COMPUTE N-C = FUNCTION SIN(N-K + 311.7) * 43758.5453
-           COMPUTE N-D = FUNCTION SIN(N-K + 438.8) * 43758.5453
-           COMPUTE N-E = FUNCTION SIN(N-K + 74.7) * 43758.5453
-           COMPUTE N-F = FUNCTION SIN(N-K + 201.8) * 43758.5453
-           COMPUTE N-G = FUNCTION SIN(N-K + 386.4) * 43758.5453
-           COMPUTE N-H = FUNCTION SIN(N-K + 513.5) * 43758.5453
-           COMPUTE N-A = N-A - FUNCTION INTEGER(N-A)
-           COMPUTE N-B = N-B - FUNCTION INTEGER(N-B)
-           COMPUTE N-C = N-C - FUNCTION INTEGER(N-C)
-           COMPUTE N-D = N-D - FUNCTION INTEGER(N-D)
-           COMPUTE N-E = N-E - FUNCTION INTEGER(N-E)
-           COMPUTE N-F = N-F - FUNCTION INTEGER(N-F)
-           COMPUTE N-G = N-G - FUNCTION INTEGER(N-G)
-           COMPUTE N-H = N-H - FUNCTION INTEGER(N-H)
+           COMPUTE N-SALT = FUNCTION INTEGER(NOISE-SEED * 7)
+           COMPUTE N-CX = N-IX + 0
+           COMPUTE N-CY = N-IY + 0
+           COMPUTE N-CZ = N-IZ + 0
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-A
+           COMPUTE N-CX = N-IX + 1
+           COMPUTE N-CY = N-IY + 0
+           COMPUTE N-CZ = N-IZ + 0
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-B
+           COMPUTE N-CX = N-IX + 0
+           COMPUTE N-CY = N-IY + 1
+           COMPUTE N-CZ = N-IZ + 0
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-C
+           COMPUTE N-CX = N-IX + 1
+           COMPUTE N-CY = N-IY + 1
+           COMPUTE N-CZ = N-IZ + 0
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-D
+           COMPUTE N-CX = N-IX + 0
+           COMPUTE N-CY = N-IY + 0
+           COMPUTE N-CZ = N-IZ + 1
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-E
+           COMPUTE N-CX = N-IX + 1
+           COMPUTE N-CY = N-IY + 0
+           COMPUTE N-CZ = N-IZ + 1
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-F
+           COMPUTE N-CX = N-IX + 0
+           COMPUTE N-CY = N-IY + 1
+           COMPUTE N-CZ = N-IZ + 1
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-G
+           COMPUTE N-CX = N-IX + 1
+           COMPUTE N-CY = N-IY + 1
+           COMPUTE N-CZ = N-IZ + 1
+           PERFORM HASH-CORNER
+           MOVE N-HASH TO N-H
            COMPUTE N-A = N-A + (N-B - N-A) * N-FX
            COMPUTE N-C = N-C + (N-D - N-C) * N-FX
            COMPUTE N-E = N-E + (N-F - N-E) * N-FX
@@ -39,6 +61,20 @@
            COMPUTE N-A = N-A + (N-C - N-A) * N-FY
            COMPUTE N-E = N-E + (N-G - N-E) * N-FY
            COMPUTE NOISE = N-A + (N-E - N-A) * N-FZ.
+
+      * A corner's number, from whole numbers only, so a corner is
+      * the same number from either cube it belongs to, on any GPU: a
+      * square-and-mod shuffle of 289 (34n + 1)n, once per axis.
+       HASH-CORNER.
+           COMPUTE N-HASH = FUNCTION MOD(N-CX, 289)
+           COMPUTE N-HASH = FUNCTION MOD((N-HASH * 34 + 1) * N-HASH,
+                                         289)
+           COMPUTE N-HASH = FUNCTION MOD(N-HASH + N-CY, 289)
+           COMPUTE N-HASH = FUNCTION MOD((N-HASH * 34 + 1) * N-HASH,
+                                         289)
+           COMPUTE N-HASH = FUNCTION MOD(N-HASH + N-CZ + N-SALT, 289)
+           COMPUTE N-HASH = FUNCTION MOD((N-HASH * 34 + 1) * N-HASH,
+                                         289) / 289.
 
       * Four octaves, or as many as OCTAVES says, added up.
        ROUGH-AT.
