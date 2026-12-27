@@ -1,6 +1,6 @@
 // ECONOMY and BATTLE run on the CPU, as JavaScript that cobgl made from the COBOL. A half-typed
 // loop may never end, and on the page that would freeze the game, so a new version is first run
-// on a sample in a worker, and only takes over if it comes back.
+// on a sample, with its loops counted, and only takes over if it comes back.
 import { compile } from "../vendor/cob3d/vendor/cobgl/src/cobgl.js";
 
 /** What the game reads and writes in each program's LINKAGE SECTION. */
@@ -29,20 +29,14 @@ export function compileRule(name, source) {
   return { ...program, dials: made.dials, code: made.code };
 }
 
-/** Compile a rule program, and make sure it gets to its GOBACK, in a worker. */
+/** Compile a rule program, and make sure it gets to its GOBACK: the trial runs a copy whose every
+ * loop counts its turns, and stops it after fifty million, as a loop that never ends would go. */
 export async function checkedRule(name, source) {
   const made = compileRule(name, source);
-  if (typeof Worker === "undefined") { new Function("programs", TRIAL)({ [name]: new Function(made.code)() }); return made; }
-  // The clock starts once the worker is running: a busy machine can take seconds just to start one.
-  const url = URL.createObjectURL(new Blob([`onmessage = ({ data }) => { postMessage({ started: true }); try { const programs = { ${name}: new Function(data)() }; ${TRIAL}; postMessage(""); } catch (e) { postMessage(e.message); } };`], { type: "text/javascript" }));
-  const wrong = await new Promise((done) => {
-    const w = new Worker(url), end = (m) => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); done(m); };
-    const never = () => end(`${name} never gets to its GOBACK.`);
-    let timer = setTimeout(never, 30000);
-    w.onmessage = (e) => { if (e.data?.started) { clearTimeout(timer); timer = setTimeout(never, 3000); } else end(e.data); };
-    w.onerror = (e) => end(e.message);
-    w.postMessage(made.code);
-  });
-  if (wrong) throw new Error(wrong);
+  const counted = made.code.replace(/for \(;\s*;/g, "for (; $tick();").replace(/for \(; (?!\$tick)/g, "for (; $tick() && ").replace(/while \(/g, "while ($tick() && ");
+  const never = `${name} never gets to its GOBACK.`;
+  let turns = 0;
+  const $tick = () => { if (++turns > 5e7) throw new Error(never); return true; };
+  new Function("programs", TRIAL)({ [name]: new Function("$tick", counted)($tick) });
   return made;
 }
