@@ -33,11 +33,13 @@ export function compileRule(name, source) {
 export async function checkedRule(name, source) {
   const made = compileRule(name, source);
   if (typeof Worker === "undefined") { new Function("programs", TRIAL)({ [name]: new Function(made.code)() }); return made; }
-  const url = URL.createObjectURL(new Blob([`onmessage = ({ data }) => { try { const programs = { ${name}: new Function(data)() }; ${TRIAL}; postMessage(""); } catch (e) { postMessage(e.message); } };`], { type: "text/javascript" }));
+  // The clock starts once the worker is running: a busy machine can take seconds just to start one.
+  const url = URL.createObjectURL(new Blob([`onmessage = ({ data }) => { postMessage({ started: true }); try { const programs = { ${name}: new Function(data)() }; ${TRIAL}; postMessage(""); } catch (e) { postMessage(e.message); } };`], { type: "text/javascript" }));
   const wrong = await new Promise((done) => {
     const w = new Worker(url), end = (m) => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); done(m); };
-    const timer = setTimeout(() => end(`${name} never gets to its GOBACK.`), 2000);
-    w.onmessage = (e) => end(e.data);
+    const never = () => end(`${name} never gets to its GOBACK.`);
+    let timer = setTimeout(never, 30000);
+    w.onmessage = (e) => { if (e.data?.started) { clearTimeout(timer); timer = setTimeout(never, 3000); } else end(e.data); };
     w.onerror = (e) => end(e.message);
     w.postMessage(made.code);
   });

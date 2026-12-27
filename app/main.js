@@ -115,10 +115,10 @@ function focusStar(id, { fly = true } = {}) {
 function toSystem(id = ui.focus) {
   if (id === null || id === undefined) return;
   ui.focus = id; ui.mode = "system"; ui.planet = null;
-  // Look from the side your world is on, so it is seen by day.
+  // Look from across the star from your world, so it is seen mostly by day.
   const st = state ? starOf(state, id) : null, h = state ? you() : null;
   const mine = st?.planets.find((p) => p.colony && p.colony.house === h?.id);
-  const w = mine ? worldAt(st, mine, clock, state.day) : null, yaw = w ? Math.atan2(w[0], w[2]) * 180 / Math.PI + 30 : 25;
+  const w = mine ? worldAt(st, mine, clock, state.day) : null, yaw = w ? Math.atan2(w[0], w[2]) * 180 / Math.PI + 125 : 25;
   ui.cam = { target: [0, 0, 0], yaw, pitch: 34, dist: 140, fov: 45 };
   ui.want = { target: [0, 0, 0], yaw, pitch: 30, dist: systemDistance(id), fov: 45 };
   fade = 0; sfx("open");
@@ -608,7 +608,7 @@ function openTech() {
   const card = (t) => {
     const cost = techCost(t, h.known.size), known = h.known.has(t.id), now = h.research.target === t.id;
     const cls = known ? "known" : now ? "now" : can.has(t.id) ? "" : "locked";
-    return `<button class="tech ${cls}" data-tech="${t.id}" ${known || !can.has(t.id) ? "disabled" : ""}><b>${esc(t.name)}</b>${esc(t.what)}<small>${known ? "known" : `${fmt(cost)} · ${now ? `${Math.max(1, Math.ceil((cost - h.research.points) / per))} days` : `${Math.max(1, Math.ceil(cost / per))} days`}`}</small></button>`;
+    return `<button class="tech ${cls}" data-tech="${t.id}" ${known || !can.has(t.id) ? "disabled" : ""}><b>${esc(t.name)}</b>${esc(t.what)}<small>${known ? "known" : `${fmt(cost)}${h.made?.research > 0 ? ` · ${Math.max(1, Math.ceil(((now ? cost - h.research.points : cost)) / per))} days` : ""}`}</small></button>`;
   };
   const html = `<h2>Research</h2><div class="sub">${fmt(h.made?.research ?? 0)} research a day, from your scientists. Choose what they study next.</div>
     <div class="tree">${FIELDS.map((f) => `<div class="field"><h4>${esc(f.name)}<small>${esc(f.what)}</small></h4>${TECHS.filter((t) => t.field === f.id).map(card).join("")}</div>`).join("")}</div>
