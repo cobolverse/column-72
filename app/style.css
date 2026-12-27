@@ -239,9 +239,9 @@ h1 .num { color: var(--margin); text-shadow: 0 0 40px rgb(255 77 94 / .55); }
   #bar { padding: 12px 8px 6px; }
   #house-badge b { display: none; }
   .stat { padding: 0 2px; } .stat b { font-size: 14px; }
-  #industry, .stat:nth-of-type(4) { display: none; }
+  #industry-stat { display: none; }
   #end-day { padding: 6px 10px; } #end-day span { font-size: 12px; } #end-day small { display: none; }
-  #side { left: 6px; right: 6px; width: auto; top: auto; bottom: 54px; max-height: 46vh; }
+  #side { left: 6px; right: 6px; width: auto; top: auto; bottom: 54px; max-height: 38vh; }
   #code { width: 100%; top: 110px; }
   #viewbar { right: 6px; bottom: 8px; } #hint { display: none; }
   #houses-pick { grid-template-columns: 1fr; }

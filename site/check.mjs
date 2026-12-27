@@ -103,7 +103,9 @@ await visit("desktop", { viewport: { width: 1280, height: 720 }, path: `?quality
   await show(page, "battle");
   const hud = await page.textContent("#battle-round");
   console.log(`  the battle: ${hud}`);
-  await page.click("#battle-skip", { force: true });
+  // On a slow GPU the battle can be over already; then it has closed itself.
+  if (await page.isVisible("#battle-skip")) await page.click("#battle-skip", { force: true });
+  await wait(page, () => !window.column72.battle);
   // A GPU program, edited wrong, then right.
   await page.click('#menus [data-open="code"]', { force: true });
   await page.click('#tabs button[data-name="PLANET"]', { force: true });

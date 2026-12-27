@@ -225,9 +225,9 @@
        SEAS-AND-LAND.
            IF HEIGHT < SEA
                COMPUTE DEEP = FUNCTION MIN(1, (SEA - HEIGHT) * 6)
-               COMPUTE ALBEDO-R = 0.02 - DEEP * 0.016
-               COMPUTE ALBEDO-G = 0.09 - DEEP * 0.07
-               COMPUTE ALBEDO-B = 0.15 - DEEP * 0.09
+               COMPUTE ALBEDO-R = 0.05 - DEEP * 0.032
+               COMPUTE ALBEDO-G = 0.16 - DEEP * 0.09
+               COMPUTE ALBEDO-B = 0.28 - DEEP * 0.12
                MOVE 0.1 TO ROUGHNESS
            ELSE
                MOVE 1 TO LAND
